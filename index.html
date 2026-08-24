@@ -216,7 +216,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
     <button class="navitem" data-view="assistant"><span class="ic">🤖</span>AI Assistant<span class="nb">NEW</span></button>
     <button class="navitem" data-view="qraccess"><span class="ic">📱</span>QR Access</button>
   </nav>
-  <div class="side-footer">Mode: <span class="b">FULLY AUTONOMOUS</span><br>Auto-start / Auto-stop / Fault-latch<br>v2.0 Graphical SCADA</div>
+  <div class="side-footer">Mode: <span class="b">ESP32 CONTROLLED</span><br>Real sensor control / Real sensor control / Auto-start / Auto-stop / Fault-latch<br>v2.0 Graphical SCADA</div>
 </aside>
 
 <div class="main">
@@ -228,7 +228,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
     <div class="topright">
       <div class="uptime">UPTIME: <b id="uptime" style="color:#c9f2ff">00:00:00</b></div>
       <div class="auto">⚙ MODE: FULL AUTO</div>
-      <div class="live"><span class="dot"></span>SIMULATION ONLINE</div>
+      <div class="live"><span class="dot"></span>ESP32 OFFLINE</div>
     </div>
   </header>
 
@@ -239,7 +239,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
     <div class="herobar">
       <div class="hero"><small>TANK LEVEL</small><b class="js-level cyan">5.0%</b><div class="d js-litres">50 / 1000 L</div></div>
       <div class="hero"><small>MOTOR STATUS</small><b class="js-motorstat green">STANDBY</b><div class="d">Relay <span class="js-relay">READY</span></div></div>
-      <div class="hero"><small>POWER DRAW</small><b class="js-power orange">0 W</b><div class="d">Flow <span class="js-flow">0.0</span> LPM</div></div>
+      <div class="hero"><small>POWER DRAW</small><b class="js-power orange">0 W</b><div class="d">Flow <span class="js-flow">—</span> LPM</div></div>
       <div class="hero"><small>ACTIVE ALERTS</small><b class="js-alerts green">0</b><div class="d">System Health <span class="js-health">100%</span></div></div>
     </div>
 
@@ -310,7 +310,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
       <div class="row"><span class="muted">Runtime (session)</span><b id="runtime">00:00:00</b></div>
       <div class="row"><span class="muted">Cycles Today</span><b id="cycles">0</b></div>
       <div class="row"><span class="muted">Avg Cycle Time</span><b id="avgcycle">--</b></div>
-      <br><div class="controls"><button onclick="faultDemo()">⚡ FAULT TEST</button><button onclick="reset()">↺ RESET SYSTEM</button></div>
+      <br><div class="controls"><button onclick="readESP32()">↻ REFRESH ESP32</button><button onclick="resetESP32()">↺ RESET FAULT</button></div>
       </section>
 
       <section class="panel"><div class="head"><h2>🧠 DECISION ENGINE</h2><span class="tag">LOGIC</span></div>
@@ -363,7 +363,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
     <div class="tabpanel active" data-tab="live">
       <div class="grid">
         <section class="panel wide"><div class="head"><h2>🔌 POWER &amp; FLOW — LIVE</h2><span class="tag">ANALYTICS</span></div>
-        <div class="stat"><div class="box"><small>FLOW RATE</small><b id="flow" class="cyan">0.0 LPM</b></div><div class="box"><small>VOLTAGE</small><b id="volt" class="violet">230 V</b></div><div class="box"><small>POWER DRAW</small><b id="power" class="orange">0 W</b></div><div class="box"><small>CURRENT</small><b id="cur" class="green">0.00 A</b></div></div>
+        <div class="stat"><div class="box"><small>FLOW RATE</small><b id="flow" class="cyan">—</b></div><div class="box"><small>VOLTAGE</small><b id="volt" class="violet">230 V</b></div><div class="box"><small>POWER DRAW</small><b id="power" class="orange">0 W</b></div><div class="box"><small>CURRENT</small><b id="cur" class="green">0.00 A</b></div></div>
         </section>
         <section class="panel"><div class="head"><h2>📊 SESSION PEAKS</h2><span class="tag">ANALYTICS</span></div>
         <div class="row"><span class="muted">Peak Current</span><b id="peak">0.00 A</b></div>
@@ -479,8 +479,8 @@ tr:hover td{background:rgba(111,123,255,.04)}
         <div class="field"><label>Electricity Cost (₹ per kWh)</label><input type="number" id="cfgCost" value="8" min="1" max="50" step="0.5"></div>
         <div class="field"><label>Supply Voltage (V)</label><input type="number" id="cfgVolt" value="230" min="180" max="260" step="1"></div>
       </div>
-      <div class="savebar"><button class="btn-primary" onclick="saveSettings()">💾 Save Configuration</button><button class="btn-ghost" onclick="reset()">↺ Reset Full System</button></div>
-      <div class="alert" style="margin-top:16px" id="settingsMsg">Changes apply immediately to the running simulation.</div>
+      <div class="savebar"><button class="btn-primary" onclick="saveSettings()">💾 Save Configuration</button><button class="btn-ghost" onclick="resetESP32()">↺ Reset Full System</button></div>
+      <div class="alert" style="margin-top:16px" id="settingsMsg">Dashboard displays live ESP32 sensor data. Settings shown here do not change ESP32 control logic.</div>
     </section>
   </section>
 
@@ -508,7 +508,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
       </div>
       <div class="aiside">
         <section class="panel"><div class="head"><h2>🤖 ASSISTANT</h2><span class="tag" style="background:#241a3a;color:#dcc2ff">RULE-ENGINE</span></div>
-          <div class="aistatrow"><span class="muted">Data Source</span><b class="cyan">Live Simulation</b></div>
+          <div class="aistatrow"><span class="muted">Data Source</span><b class="cyan">Live ESP32</b></div>
           <div class="aistatrow"><span class="muted">Response Mode</span><b class="violet">Instant / On-device</b></div>
           <div class="aistatrow"><span class="muted">Questions Answered</span><b id="aiqcount" class="green">0</b></div>
         </section>
@@ -518,7 +518,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
           <div class="row"><span class="muted">"Explain the fault logic"</span></div>
           <div class="row"><span class="muted">"Recommend an action"</span></div>
         </section>
-        <div class="alert" style="border-left-color:var(--violet)">This assistant reasons over your dashboard's live simulation values — no external server or internet call is used, so it works fully offline.</div>
+        <div class="alert" style="border-left-color:var(--violet)">This assistant reasons over your ESP32 live values — no external server or internet call is used, so it works fully offline.</div>
       </div>
     </div>
   </section>
@@ -551,7 +551,7 @@ tr:hover td{background:rgba(111,123,255,.04)}
   </section>
 
   </div>
-  <div class="footer">SMART WATER TANK AUTOMATION • GRAPHICAL DEMONSTRATION • Standalone simulation — no ESP32 connection required • Fully autonomous auto-start / auto-stop / fault-latch logic</div>
+  <div class="footer">SMART WATER TANK AUTOMATION • GRAPHICAL DEMONSTRATION • ESP32 LIVE • REAL SENSOR DATA • Fully autonomous auto-start / auto-stop / fault-latch logic</div>
 </div>
 </div>
 
@@ -669,7 +669,7 @@ function render(){
   // ANALYTICS
   let power=motor&&!faulted?(cfg.volt*current):0;
   if($('flow')){
-    $('flow').textContent=flow.toFixed(1)+' LPM';
+    $('flow').textContent='—';
     $('volt').textContent=cfg.volt+' V';
     $('power').textContent=Math.round(power)+' W';
     $('cur').textContent=current.toFixed(2)+' A';
@@ -721,7 +721,7 @@ function render(){
   $$('.js-motorstat2').forEach(e=>e.textContent=faulted?'FAULT':motor?'ON':'OFF');
   $$('.js-relay').forEach(e=>e.textContent=motor&&!faulted?'ACTIVE':'READY');
   $$('.js-power').forEach(e=>e.textContent=Math.round(power)+' W');
-  $$('.js-flow').forEach(e=>e.textContent=flow.toFixed(1));
+  $$('.js-flow').forEach(e=>e.textContent='—');
   $$('.js-alerts').forEach(e=>e.textContent=faultLog.length);
   $$('.js-alerts2').forEach(e=>e.textContent=faultLog.length);
   $$('.js-health').forEach(e=>e.textContent=faulted?'60%':'100%');
@@ -752,82 +752,137 @@ function pushFaultRow(row){
   ).join('');
 }
 
-/* ---------- SIMULATION LOGIC ---------- */
-function beginCycle(){
-  if(faulted)return;
-  motor=true;cycles++;checking=true;checkAt=Date.now();current=.9;cycleStart=uptime;
-  log('LOW WATER (≤'+cfg.low+'%) → MOTOR AUTO-STARTED');render();
-}
-function endCycle(status){
-  motor=false;checking=false;current=0;flow=0;
-  let dur=cycleStart?uptime-cycleStart:0;
-  if(cycleStart)cycleTimes.push(dur);
-  pushCycleRow({start:new Date().toLocaleTimeString(),duration:fmtTime(dur),liters:Math.round((status==='OK'?1:0.3)*cfg.capacity*0.9),status:status});
-  log('TANK FULL (≥'+cfg.high+'%) → MOTOR AUTO-STOPPED');render();
-}
-function faultDemo(){
-  if(motor||faulted)return;
-  beginCycle();
-  setTimeout(()=>{if(!faulted&&motor){current=.12;checking=false;faulted=true;motor=false;flow=0;
-    pushFaultRow({time:new Date().toLocaleTimeString(),type:'Dry-Run (manual test)',level:water.toFixed(1)});
-    log('🚨 LOW CURRENT FAULT → MOTOR STOPPED & LATCHED (manual test)');render()}},3100);
-}
-function reset(){
-  water=5;current=0;peak=0;motor=false;faulted=false;checking=false;run=0;cycles=0;min=max=5;
-  cycleTimes=[];energyWs=0;litersToday=0;hourly=new Array(12).fill(0);hourIdx=0;flow=0;data=[];curData=[];
-  faultLog=[];cycleLog=[];
-  $('faulttable').innerHTML='<tr><td colspan="4" class="muted" style="padding:14px 10px">No faults recorded yet.</td></tr>';
-  $('cycletable').innerHTML='<tr><td colspan="5" class="muted" style="padding:14px 10px">No completed cycles yet.</td></tr>';
-  log('SYSTEM RESET → NORMAL, AUTO MODE RE-ARMED');render();
+/* ---------- ESP32 LIVE DATA ---------- */
+const ESP32_ENDPOINT = "/api/data";
+
+let lastESP32Poll = 0;
+let previousWater = null;
+let previousMotor = false;
+let lastLiveMillis = Date.now();
+let connected = false;
+
+function parseRuntime(s){
+  if(typeof s !== "string") return 0;
+  const p = s.split(":").map(Number);
+  if(p.length !== 3 || p.some(Number.isNaN)) return 0;
+  return p[0]*3600 + p[1]*60 + p[2];
 }
 
-function tick(){
-  let now=Date.now(),dt=(now-last)/1000;last=now;uptime+=dt;
-  rssi=-40-Math.round(Math.random()*15);latency=35+Math.round(Math.random()*20);
+function setConnectionState(ok){
+  connected = ok;
+  const badge = document.querySelector(".live");
+  if(!badge) return;
+  badge.innerHTML = ok
+    ? '<span class="dot"></span>ESP32 LIVE'
+    : '⚠ ESP32 OFFLINE';
+  badge.style.color = ok ? 'var(--green)' : 'var(--red)';
+  badge.style.borderColor = ok ? 'rgba(16,229,168,.3)' : 'rgba(255,92,122,.35)';
+}
 
-  if(!motor&&!faulted&&!checking){
-    water=Math.max(0,water-dt*0.25);
-    if(water<=cfg.low){beginCycle()}
-  }
+function updateLiveFromESP32(d){
+  const now = Date.now();
+  const dt = Math.max(0, Math.min(5, (now-lastLiveMillis)/1000));
+  lastLiveMillis = now;
 
-  if(motor&&!faulted){
-    run+=dt;lifetimeHours+=dt/3600;
-    current=.75+Math.random()*.5;
-    peak=Math.max(peak,current);
-    flow=17+Math.random()*4;
-    let before=water;
-    water=Math.min(cfg.high+1,water+dt*3);
-    let deliveredPct=water-before;
-    let liters=deliveredPct/100*cfg.capacity;
-    litersToday+=liters;
-    hourly[hourIdx]+=liters;
-    energyWs+=cfg.volt*current*dt;
-    if(water>=cfg.high){endCycle('OK')}
-  } else if(!motor){
-    current=Math.max(0,current-.15);
-  }
+  const newWater = Number(d.water) || 0;
+  const newCurrent = Number(d.current) || 0;
+  const newMotor = !!d.motor;
+  const newFault = !!d.fault;
 
-  if(checking&&(Date.now()-checkAt)>=3000){
-    checking=false;
-    if(Math.random()<0.06&&!faulted){
-      current=.1+Math.random()*.15;
-      faulted=true;motor=false;flow=0;
-      pushFaultRow({time:new Date().toLocaleTimeString(),type:'Dry-Run (auto-detected)',level:water.toFixed(1)});
-      log('🚨 LOW CURRENT (DRY-RUN) FAULT → MOTOR AUTO-STOPPED & LATCHED');
+  // Live controller values
+  water = newWater;
+  current = newCurrent;
+  motor = newMotor;
+  faulted = newFault;
+  checking = !!d.checking;
+  run = parseRuntime(d.runtime);
+  rssi = null;
+  latency = null;
+
+  if(d.minWater !== undefined) min = Number(d.minWater);
+  if(d.maxWater !== undefined) max = Number(d.maxWater);
+  if(d.peakCurrent !== undefined) peak = Number(d.peakCurrent);
+
+  // The ESP32 project does not have a flow sensor in its actual firmware.
+  flow = 0;
+
+  // Estimate energy and delivered water locally from real ESP32 readings.
+  const power = newMotor && !newFault ? (cfg.volt * newCurrent) : 0;
+  energyWs += power * dt;
+
+  if(previousWater !== null && newMotor && newWater > previousWater){
+    const delivered = (newWater - previousWater) / 100 * cfg.capacity;
+    if(delivered > 0 && delivered < cfg.capacity * 0.2){
+      litersToday += delivered;
     }
   }
 
-  min=Math.min(min,water);max=Math.max(max,water);
-  data.push(water);if(data.length>60)data.shift();
-  curData.push(current);if(curData.length>60)curData.shift();
-  render();draw();draw2();
+  if(newMotor && !previousMotor){
+    cycles++;
+    cycleStart = run;
+    log('ESP32 → MOTOR STARTED');
+  }
+  if(!newMotor && previousMotor){
+    log(newFault ? 'ESP32 → MOTOR FAULT / MOTOR STOPPED' : 'ESP32 → MOTOR STOPPED');
+  }
+
+  previousWater = newWater;
+  previousMotor = newMotor;
+
+  // Store real telemetry for graphs.
+  data.push(water); if(data.length > 60) data.shift();
+  curData.push(current); if(curData.length > 60) curData.shift();
+
+  uptime = 0; // Controller uptime is shown separately from ESP32 JSON.
+  if($('lastsync')) $('lastsync').textContent = 'just now';
+  if($('latency')) $('latency').textContent = 'LIVE';
+  if($('rssi')) $('rssi').textContent = 'AP';
+  if($('health')) {
+    $('health').textContent = (d.health !== undefined ? d.health : (newFault ? 60 : 100)) + '%';
+    $('health').className = newFault ? 'red' : 'green';
+  }
+
+  render();
+  draw();
+  draw2();
 }
 
-log('SYSTEM INITIALIZED → Fully automatic monitoring active');
-render();
-setInterval(tick,500);
-addEventListener('resize',()=>{draw();draw2()});
+async function readESP32(){
+  const t0 = performance.now();
+  try{
+    const response = await fetch(ESP32_ENDPOINT, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if(!response.ok) throw new Error('HTTP '+response.status);
 
+    const d = await response.json();
+    latency = Math.round(performance.now() - t0);
+    updateLiveFromESP32(d);
+    setConnectionState(true);
+  }catch(err){
+    console.error('ESP32 connection failed:', err);
+    setConnectionState(false);
+    if($('lastsync')) $('lastsync').textContent = 'connection lost';
+    render();
+  }
+}
+
+async function resetESP32(){
+  try{
+    const response = await fetch('/api/reset', {method:'POST'});
+    const message = await response.text();
+    log('ESP32 → '+message);
+    await readESP32();
+  }catch(err){
+    alert('Cannot connect to ESP32');
+  }
+}
+
+// No random/simulated values are generated here.
+// All process values come from the ESP32 /data API.
+readESP32();
+setInterval(readESP32, 1000);
 /* ================= AI ASSISTANT (on-device rule engine, reads live sim state) ================= */
 let aiQCount=0;
 function addMsg(who,html){
@@ -901,7 +956,7 @@ function aiAnswer(q){
   }
   return "I can help with tank level, motor status, faults, energy/cost, water delivered, maintenance and system health. Try, for example: <i>\"Is the motor running?\"</i> or <i>\"How much did today cost?\"</i>";
 }
-addMsg('bot','Hi, I\'m your Tank Assistant 👋 I read this dashboard\'s live simulation data and can answer questions about level, motor status, faults, energy, cost and maintenance — completely offline. Try a quick question below.');
+addMsg('bot','Hi, I\'m your Tank Assistant 👋 I read the live ESP32 sensor data and can answer questions about level, motor status, faults, energy, cost and maintenance — completely offline. Try a quick question below.');
 
 /* ================= QR ACCESS ================= */
 let qrObj=null;
